@@ -19,7 +19,7 @@ tui = ["textual==8.2.8", "pypdf==6.21.4"]
 test = ["pytest>=8", "httpx==0.28.1"]
 
 [project.scripts]
-reflow = "reflow.cli:main"
+reflow = "reflow.cli:run"
 
 [tool.setuptools.packages.find]
 include = ["reflow*"]

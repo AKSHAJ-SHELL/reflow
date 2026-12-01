@@ -471,6 +471,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     tui.add_argument("project_dir", metavar="PROJECT_DIR", nargs="?", default=".", help="the board's folder")
     tui.set_defaults(func=cmd_tui)
+    publik_cmd = sub.add_parser("publik", help="your publik account")
+    publik_sub = publik_cmd.add_subparsers(dest="publik_command", required=True)
+    plan_cmd = publik_sub.add_parser("plan", help="get a publik plan for AI, or use your own key instead")
+    plan_cmd.set_defaults(func=cmd_publik_plan)
     rules = sub.add_parser("rules", help="work with a project's rules.toml")
     rules_sub = rules.add_subparsers(dest="rules_command", required=True)
     check_rules_cmd = rules_sub.add_parser(
@@ -734,5 +738,32 @@ def main(
     return args.func(args)
 
 
+GATE_PASSED_ENV = "REFLOW_PUBLIK_SIGNED_IN"   # set for the processes a signed-in reflow starts
+
+
+def cmd_publik_plan(args) -> int:
+    from reflow import publik
+    choice, _ = publik.offer_plan(publik.TerminalUI())
+    said = {"publik": "reflow will use your publik plan for AI (REFLOW_PROVIDER=publik).",
+            "own_key": "reflow will use your own key for AI (REFLOW_API_KEY), not publik."}
+    print(said.get(choice, "Nothing changed."))
+    return 0
+
+
+def run(argv=None) -> int:
+    """The `reflow` command: Sign in with publik (task Z-04), then the command.
+
+    The gate runs before any command, as publik requires. It doesn't run for help text,
+    or in a process that a signed-in reflow started (the design run, `reflow watch`,
+    `reflow learn` from `reflow tui`), which would otherwise count one person as several.
+    PUBLIK_SELF_TEST=1 makes the gate print its self-test line and exit."""
+    args = sys.argv[1:] if argv is None else list(argv)
+    if os.environ.get(GATE_PASSED_ENV) != "1" and not {"-h", "--help"} & set(args):
+        from reflow import publik
+        publik.ensure_signed_in()
+        os.environ[GATE_PASSED_ENV] = "1"
+    return main(args)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())
