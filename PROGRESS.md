@@ -1401,3 +1401,8 @@ Did: at the human's request, followed publikhq.com/skills/setup.md. reflow was a
 - **Docs:** README (a publik section, two Risks lines, the command), SETUP, `.env.example`, the AGENTS.md block, TASKS Z-04.
 - **Blocked on publik:** minting the app token answered `app_suspended`, so there's no `publik-app-token.txt` yet. Without it, every command stops at the gate ("This build has no publik app token") and offers only Retry. The self-test prints `publik self-test: failed: This build has no publik app token.` Next: once publik reinstates the listing, mint the token, commit it, reinstall and run `PUBLIK_SELF_TEST=1 reflow`.
 Tests: failing tests first (13 in `tests/test_publik.py`); full suite 908 passed.
+
+## 2026-12-01 · agent (Claude) · CI: the wheel step meets the publik gate
+Did: after the Z-04 merge, CI's `full` job hung at "The wheel installs and runs from another folder". The installed `reflow check` stopped at Sign in with publik, which CI can't pass, and the job was cancelled after 45 minutes. I missed this before merging.
+- **Changed an existing CI step.** It now runs the installed `reflow` command with `PUBLIK_SELF_TEST=1` and requires a `publik self-test:` line, which proves the gate is on the command's start-up path without waiting. The same two board checks (`sensor_good` exits 0, `bad_series_cap` exits 1) now call the installed package's `main()`, as the tests do. The assertions are the same; what no longer runs in CI is the `reflow` script getting past the gate, which needs a person to sign in.
+Tests: the step's commands run locally against a freshly built wheel.
