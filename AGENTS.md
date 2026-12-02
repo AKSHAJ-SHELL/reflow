@@ -35,3 +35,15 @@ You are working on **reflow**, an open-source AI PCB design agent. The verifier 
 | [docs/agents/07-when-stuck.md](docs/agents/07-when-stuck.md) | Stop rules |
 | [docs/agents/08-dependencies.md](docs/agents/08-dependencies.md) | Verify, license, pin |
 | [docs/agents/09-handoff.md](docs/agents/09-handoff.md) | End-of-session handoff |
+
+## publik API
+- Base URL: https://publikhq.com/api/v1 (OpenAI Chat Completions, Responses, Anthropic Messages)
+- Models: publik-fast, publik-balanced, publik-smart or a vendor/model name from GET /models; never a bare model name
+- Sign in with publik: the publik module's gate runs at start-up, before the first screen; it also sends usage telemetry. The sign-in runs inside the app (embed_url), never in a browser
+- Key: per-install `pk_` from POST /installs, stored at the publik credential path; env PUBLIK_API_KEY / PUBLIK_API_BASE_URL override
+- App token: publik-app-token.txt (public by design, committed) or PUBLIK_APP_TOKEN
+- 402: show error.message; Get a plan shows error.plan_embed_url (else error.embed_url) inside the app; error.top_up_url only for a command-line app or when neither is there
+- Show use: GET /wallet used_percent or prepaid_remaining_percent, never money
+- Never print or log a key
+- Docs: https://publikhq.com/llms.txt, https://publikhq.com/developers, https://publikhq.com/skills/api.md
+- In reflow: the module is `reflow/publik.py` (copy publik's page again to update it); the gate is `reflow.cli:run`, which `pyproject.toml` and `python -m reflow` start; `REFLOW_PROVIDER=publik` is `reflow/publik_model.py` (task Z-04). reflow is a command-line app, so its sign-in opens the browser.

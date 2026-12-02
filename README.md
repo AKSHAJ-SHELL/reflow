@@ -40,7 +40,7 @@ Anything marked planned doesn't exist yet. If you know more than I do, correctio
 
 ## Try it: check a schematic (5 minutes, macOS)
 
-You need [Homebrew](https://brew.sh). No AI or API key is involved in this part.
+You need [Homebrew](https://brew.sh). No AI or API key is involved in this part. The first time you run `reflow`, it asks you to sign in with publik in your browser (see [publik](#publik)).
 
 ```bash
 brew install --cask kicad
@@ -128,6 +128,7 @@ The screen walks you through it, with an AI helper on the right you can ask anyt
 | `reflow rules check FILE` | Check a `rules.toml` against its parts' pins. |
 | `reflow parts update` | Download or refresh the JLCPCB parts catalog. |
 | `reflow eval` | Run the eval boards. Add `--only NAME` for one, or `--repeat N`. |
+| `reflow publik plan` | Get a publik plan for AI, or switch to your own key. |
 
 `reflow check` exits `0` when clean, `1` on errors, and `2` for a tool or input problem. Add `--help` to any command for the details.
 
@@ -174,13 +175,22 @@ To use an API instead of Claude Code, see [SETUP.md](SETUP.md#3-a-model).
 - **Routing is tscircuit's autorouter.** It sometimes breaks a length limit or can't finish, and then `reflow export` refuses. That's deliberate.
 - **KiCad 10, single-sheet schematics.** The full flow has only been run on macOS.
 
+## publik
+
+reflow is listed on [publik](https://publikhq.com), and every app there opens with Sign in with publik. So every `reflow` command, including `reflow check`, first asks you to sign in with publik in your browser, once per computer. It needs the internet to start. Help text (`--help`) doesn't.
+
+- **Usage counting.** After sign-in, reflow tells publik it was opened (`app_opened`), then sends `active_session` every 30 minutes while it runs, with this computer's publik key. It sends no designs, files or prompts. To turn it off, set `DO_NOT_TRACK=1` or `PUBLIK_TELEMETRY=0`.
+- **publik API is one more way to run the AI**, next to your Claude Code login and your own API key, which work as before. To use it: `REFLOW_PROVIDER=publik` and `REFLOW_MODEL=publik-smart` (or `publik-fast`, `publik-balanced`). If publik says you have no plan or no use left, `reflow publik plan` offers Get a plan and Use my own key.
+- **`publik-app-token.txt`** is committed on purpose: it's publik's public token for reflow, which can only set up capped keys for this app.
+
 ## Risks
 
 - **Don't order a board on reflow's word.** Review the schematic and layout yourself against the datasheets. A wrong board costs money and can damage whatever it's plugged into.
 - **The AI's code runs on your computer** with your permissions. Its board code is compiled locally as tscircuit TSX, and it isn't sandboxed yet. If you use an API key, that code could reach it (task CI-06). Don't run reflow on a machine holding secrets you can't afford to lose. Details: [docs/REVIEWING.md](docs/REVIEWING.md#4-known-risks-in-the-code-today).
 - **Your data goes to the model provider.** Your request, plan and answers, and the parts of your datasheet the helper reads, are sent to Claude or whichever API you set. Don't use it on confidential designs.
 - **The local learn server has a known gap.** It only listens on your own machine, but it doesn't check the Host header yet, so a malicious website could try to reach it while it's running (task CI-07). Close it when you're done.
-- **AI usage counts against your account.** Runs use your Claude Code plan or your API credits.
+- **AI usage counts against your account.** Runs use your Claude Code plan, your API credits, or your publik plan.
+- **reflow depends on publik to start.** If publik is down or changes its sign-in, reflow won't open until it's back. reflow also sends publik the usage counts described under [publik](#publik).
 - **Some code hasn't had a full human review.** I hand-wrote the core rules and design loop, and AI agents wrote much of the plumbing. Items marked *awaiting human review* in [TASKS.md](TASKS.md) are agent-written and not yet signed off: the resolver's category logic, pin binding, the simulation testbenches and `i2c.pullup_rail`.
 - **Expect breaking changes.** File formats and commands can change between versions.
 

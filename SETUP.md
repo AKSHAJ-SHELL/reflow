@@ -67,6 +67,15 @@ export REFLOW_BASE_URL=<url>                 # only for openai-compatible
 export REFLOW_API_KEY=<your key>             # environment only; reflow refuses a key in reflow.toml
 ```
 
+Or publik API, on the publik account you signed in with when reflow first started (no API key):
+
+```bash
+export REFLOW_PROVIDER=publik
+export REFLOW_MODEL=publik-smart             # or publik-fast, publik-balanced, or a vendor/model name from publik
+```
+
+If publik answers that you have no plan or no use left, run `reflow publik plan`.
+
 Keep the key out of your shell history: put these lines in a `.env` file (gitignored) and load it with `set -a; source .env; set +a`.
 
 ## Settings

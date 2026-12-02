@@ -3,7 +3,7 @@
 Contract
 --------
     ClaudeCodeModel(model, timeout_s, *, executable=None).complete(system, prompt, *, max_tokens=None) -> Completion
-    load_model(config) -> Model      # "claude-code" here; every other provider goes to reflow.llm.load_model
+    load_model(config) -> Model      # "claude-code" here, "publik" in reflow.publik_model; every other provider goes to reflow.llm.load_model
 
 `REFLOW_PROVIDER=claude-code` runs each call as one `claude -p` (print mode),
 so it uses the user's Claude Code subscription login instead of an API key:
@@ -98,4 +98,7 @@ def parse_print_result(proc: subprocess.CompletedProcess, model: str) -> Complet
 def load_model(config: dict):
     if isinstance(config, dict) and config.get("provider") == PROVIDER:
         return ClaudeCodeModel(str(config.get("model") or ""), float(config.get("timeout_s") or 300))
+    if isinstance(config, dict) and config.get("provider") == "publik":   # publik API (Z-04)
+        from reflow.publik_model import load_publik_model
+        return load_publik_model(config)
     return _http_load_model(config)

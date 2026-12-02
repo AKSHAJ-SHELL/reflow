@@ -1392,3 +1392,12 @@ Tests: failing tests first (5).
 ## 2026-11-21 · agent (Claude) · README: the vault comes later
 Did: at the human's request, the README now says the learning vault and everything around it will be made later. The `reflow learn` row points to a new **Learn mode** section under Limits. That section says today's concept cards, notes and vault graph are a rough first version, and that think-with-me (L-20) is only a design.
 Tests: docs only.
+
+## 2026-12-01 · agent (Claude) · Z-04: Sign in with publik, usage counting and publik API
+Did: at the human's request, followed publikhq.com/skills/setup.md. reflow was already listed on publik as `reflow`, and publik then suspended it for having no Sign in with publik.
+- **`reflow/publik.py`** is publik's Python module, copied from publikhq.com/sdk/publik.py.md with only `APP_SLUG = "reflow"` and `APP_VERSION = "0.1.0"` set.
+- **The gate runs before every command.** `reflow.cli:run` calls `ensure_signed_in()` and then `main()`; `pyproject.toml`'s `reflow` script and `python -m reflow` both start there. Tests call `main()` directly, so they never meet the gate. It skips `--help`, and processes a signed-in reflow starts (design run, watch, learn), through `REFLOW_PUBLIK_SIGNED_IN=1`. Anyone can set that variable by hand, so it isn't a lock.
+- **`REFLOW_PROVIDER=publik`** (`reflow/publik_model.py`) runs the model on publik API with this computer's install key, through `reflow.llm`'s OpenAI-compatible adapter. A 402 names `reflow publik plan`, which offers Get a plan and Use my own key. Claude Code and own-key providers are unchanged.
+- **Docs:** README (a publik section, two Risks lines, the command), SETUP, `.env.example`, the AGENTS.md block, TASKS Z-04.
+- **Blocked on publik:** minting the app token answered `app_suspended`, so there's no `publik-app-token.txt` yet. Without it, every command stops at the gate ("This build has no publik app token") and offers only Retry. The self-test prints `publik self-test: failed: This build has no publik app token.` Next: once publik reinstates the listing, mint the token, commit it, reinstall and run `PUBLIK_SELF_TEST=1 reflow`.
+Tests: failing tests first (13 in `tests/test_publik.py`); full suite 908 passed.
