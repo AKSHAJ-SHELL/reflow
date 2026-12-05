@@ -1428,3 +1428,11 @@ Did: publik's reviewer checked 8cba9cd: the gate holds on every way to start ref
 - **CI's self-test step fails if the token didn't ship.** It used to accept any `publik self-test:` line, including a failure (the reviewer's note). It now fails on "no publik app token". Tried both ways on a fresh wheel: it passes with the token, and fails with the token removed from the installed package. It can't require `ok` until publik lifts the suspension.
 - **Left as is (the reviewer's other note):** each process reflow starts sends its own `app_opened`, so a TUI session counts more than once.
 Tests: `tests/test_publik.py` 19 passed.
+
+## 2026-12-04 · agent (Claude) · Z-04 done: reflow is live on publik
+Did: publik approved v0.1.1 (c0a5cd3) and lifted the suspension: https://publikhq.com/reflow. The human pressed nothing this time; I pressed "Submit my latest commit for review" once, at the human's request, and it sent c0a5cd3.
+- **Self-test from a freshly built wheel:** `publik self-test: ok reflow 0.1.1`.
+- **publik's test call (api.md step 5):** `POST /installs` answered 201. `POST /chat/completions` answered 402: the test install isn't linked to an account, and publik offers a 7-day trial or your own key. publik's guide calls this normal. Linking it would start a trial on the human's account, so I didn't; no model reply through publik API has been seen yet.
+- **publik's scan still shows two flags, and publik says neither needs a fix:** the `sudo` KiCad install in `.github/workflows/ci.yml`, and `pcb-trace-linter` in `tools/tscircuit/package-lock.json`, which resolves from a git URL pinned to a commit.
+- **Future updates:** push to main, then press "Submit my latest commit for review" in publik's dashboard (up to 3 a week).
+Tests: none changed.
