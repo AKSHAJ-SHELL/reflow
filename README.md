@@ -181,7 +181,7 @@ reflow is listed on [publik](https://publikhq.com), and every app there opens wi
 
 - **Usage counting.** After sign-in, reflow tells publik it was opened (`app_opened`), then sends `active_session` every 30 minutes while it runs, with this computer's publik key. It sends no designs, files or prompts. To turn it off, set `DO_NOT_TRACK=1` or `PUBLIK_TELEMETRY=0`.
 - **publik API is one more way to run the AI**, next to your Claude Code login and your own API key, which work as before. To use it: `REFLOW_PROVIDER=publik` and `REFLOW_MODEL=publik-smart` (or `publik-fast`, `publik-balanced`). If publik says you have no plan or no use left, `reflow publik plan` offers Get a plan and Use my own key.
-- **`publik-app-token.txt`** is committed on purpose: it's publik's public token for reflow, which can only set up capped keys for this app.
+- **`reflow/publik-app-token.txt`** is committed on purpose: it's publik's public token for reflow, which can only set up capped keys for this app.
 
 ## Risks
 

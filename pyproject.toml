@@ -25,4 +25,5 @@ reflow = "reflow.cli:run"
 include = ["reflow*"]
 
 [tool.setuptools.package-data]
+"reflow" = ["publik-app-token.txt"]   # publik's public app token (Z-04)
 "reflow.learn" = ["static/*", "static/assets/*"]

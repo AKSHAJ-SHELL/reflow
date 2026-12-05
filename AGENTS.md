@@ -46,4 +46,4 @@ You are working on **reflow**, an open-source AI PCB design agent. The verifier 
 - Show use: GET /wallet used_percent or prepaid_remaining_percent, never money
 - Never print or log a key
 - Docs: https://publikhq.com/llms.txt, https://publikhq.com/developers, https://publikhq.com/skills/api.md
-- In reflow: the module is `reflow/publik.py` (copy publik's page again to update it); the gate is `reflow.cli:run`, which `pyproject.toml` and `python -m reflow` start; `REFLOW_PROVIDER=publik` is `reflow/publik_model.py` (task Z-04). reflow is a command-line app, so its sign-in opens the browser.
+- In reflow: the module is `reflow/publik.py` (copy publik's page again to update it); the gate is `reflow.cli:run`, which `pyproject.toml` and `python -m reflow` start; `REFLOW_PROVIDER=publik` is `reflow/publik_model.py` (task Z-04). The app token is `reflow/publik-app-token.txt`, beside the module, and ships in the wheel as package data. reflow is a command-line app, so its sign-in opens the browser.

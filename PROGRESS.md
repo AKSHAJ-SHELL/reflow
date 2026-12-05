@@ -1406,3 +1406,9 @@ Tests: failing tests first (13 in `tests/test_publik.py`); full suite 908 passed
 Did: after the Z-04 merge, CI's `full` job hung at "The wheel installs and runs from another folder". The installed `reflow check` stopped at Sign in with publik, which CI can't pass, and the job was cancelled after 45 minutes. I missed this before merging.
 - **Changed an existing CI step.** It now runs the installed `reflow` command with `PUBLIK_SELF_TEST=1` and requires a `publik self-test:` line, which proves the gate is on the command's start-up path without waiting. The same two board checks (`sensor_good` exits 0, `bad_series_cap` exits 1) now call the installed package's `main()`, as the tests do. The assertions are the same; what no longer runs in CI is the `reflow` script getting past the gate, which needs a person to sign in.
 Tests: the step's commands run locally against a freshly built wheel.
+
+## 2026-12-04 · agent (Claude) · Z-04: the publik app token
+Did: publik fixed a bug on their side that stopped a suspended app minting its token. The human approved the device sign-in, and the token was minted without being printed.
+- **`reflow/publik-app-token.txt`** sits beside the module, which looks in its own folder first, and `pyproject.toml` ships it as package data, so an installed wheel finds it too. publik says committing it to a public repo is intended: it only sets up capped keys for reflow. publik named no products for it, so publik API is chat only.
+- **Self-test from a freshly built wheel, run from another folder:** `publik self-test: failed: This app is suspended on publik.` Before the token it said "no publik app token". publik says sign-in answers suspended until this version passes review, so the `ok` line and the real publik API call wait for that.
+Tests: failing test first (the token ships in the package); `tests/test_publik.py` 14 passed.

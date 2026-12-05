@@ -122,3 +122,10 @@ def test_reflow_publik_plan_offers_a_plan_or_your_own_key(monkeypatch, capsys):
     monkeypatch.setattr(publik, "offer_plan", lambda ui=None, body=None: ("own_key", None))
     assert cli.main(["publik", "plan"]) == 0
     assert "own key" in capsys.readouterr().out
+
+
+def test_the_app_token_sits_beside_the_module_and_ships_in_the_package():
+    token = ROOT / "reflow" / "publik-app-token.txt"
+    assert token.read_text().strip().startswith("pat_")
+    data = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["setuptools"]["package-data"]
+    assert "publik-app-token.txt" in data["reflow"]
