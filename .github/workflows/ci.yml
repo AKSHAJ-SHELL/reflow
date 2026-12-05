@@ -100,7 +100,8 @@ jobs:
           # the command's start-up path. The board checks then call the installed main().
           line=$(PUBLIK_SELF_TEST=1 /tmp/wheel-env/bin/reflow check "$GITHUB_WORKSPACE/fixtures/sensor_good" < /dev/null)
           echo "$line"
-          case "$line" in "publik self-test: "*) ;; *) exit 1;; esac
+          # A self-test line proves the gate ran; "no publik app token" would mean the token didn't ship.
+          case "$line" in *"no publik app token"*) exit 1;; "publik self-test: "*) ;; *) exit 1;; esac
           reflow_main() { /tmp/wheel-env/bin/python -c 'import sys; from reflow.cli import main; sys.exit(main(sys.argv[1:]))' "$@"; }
           reflow_main check "$GITHUB_WORKSPACE/fixtures/sensor_good"
           set +e

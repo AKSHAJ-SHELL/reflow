@@ -1421,3 +1421,10 @@ Did: publik's reviewer read v0.1.0 (7fdcf4b). The gate and the token were fine, 
 - **Not gated, on purpose:** `reflow/learn/_libngspice.py`, the helper learn mode starts to run one simulation deck. It isn't a reflow command.
 - **The reviewer also said** "Latest scan: flagged" was the Nov 22 commit: no Sign in with publik, and the `sudo` lines in `.github/workflows/ci.yml` (lines 69 to 71, installing KiCad in CI). The new commit gets rescanned. The `sudo` lines are still there, since CI needs them.
 Tests: failing tests first (9); my own two Z-04 tests that expected the variable to skip the gate now expect the opposite.
+
+## 2026-12-04 · agent (Claude) · Z-04: v0.1.1 for publik's review
+Did: publik's reviewer checked 8cba9cd: the gate holds on every way to start reflow, and leaving `_libngspice` ungated is fine. publik pulls the newest release tag, and v0.1.0 points at 7fdcf4b, which still had the variable skip, so a new release is needed.
+- **Version 0.1.1** in `pyproject.toml` and the module's `APP_VERSION`, so the self-test reports the version under review.
+- **CI's self-test step fails if the token didn't ship.** It used to accept any `publik self-test:` line, including a failure (the reviewer's note). It now fails on "no publik app token". Tried both ways on a fresh wheel: it passes with the token, and fails with the token removed from the installed package. It can't require `ok` until publik lifts the suspension.
+- **Left as is (the reviewer's other note):** each process reflow starts sends its own `app_opened`, so a TUI session counts more than once.
+Tests: `tests/test_publik.py` 19 passed.
