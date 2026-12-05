@@ -41,29 +41,64 @@ def test_the_installed_command_and_python_m_both_start_at_the_gate():
 @pytest.fixture
 def gate(monkeypatch):
     calls = []
-    monkeypatch.delenv(cli.GATE_PASSED_ENV, raising=False)
     monkeypatch.setattr(publik, "ensure_signed_in", lambda ui=None: calls.append("gate") or {"choice": "publik"})
     monkeypatch.setattr(cli, "main", lambda argv=None: calls.append(("main", argv)) or 7)
     return calls
 
 
-def test_run_signs_in_before_any_command_and_tells_child_processes(gate, monkeypatch):
+def test_run_signs_in_before_any_command(gate):
     assert cli.run(["check", "x.kicad_sch"]) == 7
     assert gate == ["gate", ("main", ["check", "x.kicad_sch"])]
+
+
+def test_no_environment_variable_skips_the_gate(gate, monkeypatch):
+    """publik's review: REFLOW_PUBLIK_SIGNED_IN=1 let anyone in. A child process signs in
+    again from the stored key instead."""
     import os
-    assert os.environ[cli.GATE_PASSED_ENV] == "1"
+    before = dict(os.environ)
+    monkeypatch.setenv("REFLOW_PUBLIK_SIGNED_IN", "1")
+    cli.run(["watch", "runs/01"])
+    assert gate == ["gate", ("main", ["watch", "runs/01"])]
+    assert {k: v for k, v in os.environ.items() if k != "REFLOW_PUBLIK_SIGNED_IN"} == \
+        {k: v for k, v in before.items() if k != "REFLOW_PUBLIK_SIGNED_IN"}
+    assert not hasattr(cli, "GATE_PASSED_ENV")
 
 
-def test_a_child_process_of_a_signed_in_reflow_does_not_sign_in_again(gate, monkeypatch):
-    monkeypatch.setenv(cli.GATE_PASSED_ENV, "1")
-    assert cli.run(["watch", "runs/01"]) == 7
-    assert gate == [("main", ["watch", "runs/01"])]
+@pytest.mark.parametrize("argv", [["--help"], ["design", "-h"], ["publik", "--help"]])
+def test_help_text_needs_no_sign_in(gate, argv, capsys):
+    assert cli.run(argv) == 0
+    assert gate == []
+    assert "usage:" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("argv", [["--help"], ["design", "-h"]])
-def test_help_text_needs_no_sign_in(gate, argv):
+@pytest.mark.parametrize("argv", [["check", "--", "-h"], ["check", "--json", "--", "--help"]])
+def test_a_path_that_looks_like_help_still_signs_in(gate, argv):
     cli.run(argv)
-    assert gate == [("main", argv)]
+    assert gate == ["gate", ("main", argv)]
+
+
+def test_a_bad_command_line_prints_usage_and_runs_nothing(gate, capsys):
+    assert cli.run(["no-such-command"]) == 2
+    assert gate == []
+
+
+def test_the_tui_started_on_its_own_signs_in_first(monkeypatch, tmp_path):
+    """publik's review: `python -m reflow.tui.app` reached the TUI with no gate."""
+    import reflow.tui.app as tui_app
+    calls = []
+    monkeypatch.setattr(publik, "ensure_signed_in", lambda ui=None: calls.append("gate"))
+
+    class FakeApp:
+        def __init__(self, project_dir, **kw):
+            calls.append("app")
+
+        def run(self):
+            calls.append("run")
+
+    monkeypatch.setattr(tui_app, "ReflowApp", FakeApp)
+    monkeypatch.delenv("REFLOW_PROVIDER", raising=False)
+    assert tui_app.run(tmp_path) == 0
+    assert calls == ["gate", "app", "run"]
 
 
 def test_publik_needs_no_reflow_api_key():

@@ -738,7 +738,6 @@ def main(
     return args.func(args)
 
 
-GATE_PASSED_ENV = "REFLOW_PUBLIK_SIGNED_IN"   # set for the processes a signed-in reflow starts
 
 
 def cmd_publik_plan(args) -> int:
@@ -753,15 +752,19 @@ def cmd_publik_plan(args) -> int:
 def run(argv=None) -> int:
     """The `reflow` command: Sign in with publik (task Z-04), then the command.
 
-    The gate runs before any command, as publik requires. It doesn't run for help text,
-    or in a process that a signed-in reflow started (the design run, `reflow watch`,
-    `reflow learn` from `reflow tui`), which would otherwise count one person as several.
-    PUBLIK_SELF_TEST=1 makes the gate print its self-test line and exit."""
+    The gate runs before every command, as publik requires, and nothing skips it but
+    help text: argparse parses the command line first, and only when it prints help or a
+    usage error (so no command runs) does reflow exit without signing in. A process that
+    reflow starts (the design run, `reflow watch`, `reflow learn`) signs in again from the
+    key this computer already stores. PUBLIK_SELF_TEST=1 makes the gate print its
+    self-test line and exit."""
     args = sys.argv[1:] if argv is None else list(argv)
-    if os.environ.get(GATE_PASSED_ENV) != "1" and not {"-h", "--help"} & set(args):
-        from reflow import publik
-        publik.ensure_signed_in()
-        os.environ[GATE_PASSED_ENV] = "1"
+    try:
+        build_parser().parse_args(args)
+    except SystemExit as e:   # help or a usage error was printed; no command runs
+        return e.code if isinstance(e.code, int) else 2
+    from reflow import publik
+    publik.ensure_signed_in()
     return main(args)
 
 

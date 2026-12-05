@@ -177,7 +177,7 @@ To use an API instead of Claude Code, see [SETUP.md](SETUP.md#3-a-model).
 
 ## publik
 
-reflow is listed on [publik](https://publikhq.com), and every app there opens with Sign in with publik. So every `reflow` command, including `reflow check`, first asks you to sign in with publik in your browser, once per computer. It needs the internet to start. Help text (`--help`) doesn't.
+reflow is listed on [publik](https://publikhq.com), and every app there opens with Sign in with publik. So every `reflow` command, including `reflow check`, first asks you to sign in with publik in your browser, once per computer. It needs the internet to start, and so does each process it starts (a design run, `reflow watch`, `reflow learn`), which signs in again from the stored key. Help text (`--help`) doesn't.
 
 - **Usage counting.** After sign-in, reflow tells publik it was opened (`app_opened`), then sends `active_session` every 30 minutes while it runs, with this computer's publik key. It sends no designs, files or prompts. To turn it off, set `DO_NOT_TRACK=1` or `PUBLIK_TELEMETRY=0`.
 - **publik API is one more way to run the AI**, next to your Claude Code login and your own API key, which work as before. To use it: `REFLOW_PROVIDER=publik` and `REFLOW_MODEL=publik-smart` (or `publik-fast`, `publik-balanced`). If publik says you have no plan or no use left, `reflow publik plan` offers Get a plan and Use my own key.

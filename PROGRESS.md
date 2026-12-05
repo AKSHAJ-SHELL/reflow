@@ -1412,3 +1412,12 @@ Did: publik fixed a bug on their side that stopped a suspended app minting its t
 - **`reflow/publik-app-token.txt`** sits beside the module, which looks in its own folder first, and `pyproject.toml` ships it as package data, so an installed wheel finds it too. publik says committing it to a public repo is intended: it only sets up capped keys for reflow. publik named no products for it, so publik API is chat only.
 - **Self-test from a freshly built wheel, run from another folder:** `publik self-test: failed: This app is suspended on publik.` Before the token it said "no publik app token". publik says sign-in answers suspended until this version passes review, so the `ok` line and the real publik API call wait for that.
 Tests: failing test first (the token ships in the package); `tests/test_publik.py` 14 passed.
+
+## 2026-12-04 · agent (Claude) · Z-04: publik's review closes three ways past the sign-in
+Did: publik's reviewer read v0.1.0 (7fdcf4b). The gate and the token were fine, but three things let someone skip sign-in:
+- **`REFLOW_PUBLIK_SIGNED_IN=1` is gone.** Anyone could set it. Each process reflow starts (design run, watch, learn) now runs the gate again, which reads the key this computer already stores. Cost: each one sends its own `app_opened`, and needs publik reachable when it starts.
+- **`python -m reflow.tui.app` signs in.** The TUI's `run()` calls `ensure_signed_in()` before the app starts. Through `reflow tui` the gate runs twice in one process; the second is one `GET /wallet`, and usage counting starts once.
+- **Help skips the gate only when argparse prints it.** `run()` parses the command line first, so `reflow check -- -h` signs in. A usage error also exits without the gate, since no command runs.
+- **Not gated, on purpose:** `reflow/learn/_libngspice.py`, the helper learn mode starts to run one simulation deck. It isn't a reflow command.
+- **The reviewer also said** "Latest scan: flagged" was the Nov 22 commit: no Sign in with publik, and the `sudo` lines in `.github/workflows/ci.yml` (lines 69 to 71, installing KiCad in CI). The new commit gets rescanned. The `sudo` lines are still there, since CI needs them.
+Tests: failing tests first (9); my own two Z-04 tests that expected the variable to skip the gate now expect the opposite.

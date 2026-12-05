@@ -567,6 +567,8 @@ def _open_file(path: Path) -> None:
 
 
 def run(project_dir) -> int:
+    from reflow import publik
+    publik.ensure_signed_in()   # Sign in with publik (Z-04), also for `python -m reflow.tui.app`
     os.environ.setdefault("REFLOW_PROVIDER", "claude-code")
     ReflowApp(project_dir, watch=True).run()
     return 0
