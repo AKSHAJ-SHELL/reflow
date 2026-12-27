@@ -42,6 +42,8 @@ from reflow.config import ConfigError
 from reflow.harness.feedback import fill, load_prompt
 from reflow.llm import ModelError
 from reflow.tui.agent import ClaudeChat
+from reflow import publik_report
+from reflow.tui.report import EMPTY, ReportScreen
 from reflow.tui.project import Draft, Project, ProjectError, dropped_paths
 
 TITLES = {
@@ -71,6 +73,8 @@ CSS = """
 #main { width: 2fr; padding: 0 1; }
 #chat { width: 1fr; border-left: solid $primary; padding: 0 1; }
 #chat-log { height: 1fr; }
+#bug-row { height: 1; align-horizontal: right; }
+#bug { margin: 0; }
 .title { text-style: bold; margin: 1 0; }
 .hint { color: $text-muted; margin-bottom: 1; }
 Input { margin-bottom: 1; }
@@ -84,12 +88,16 @@ RichLog.box { height: 14; border: round $panel; }
 class ReflowApp(App):
     TITLE = "reflow"
     CSS = CSS
-    BINDINGS = [("ctrl+q", "quit", "Quit"), ("ctrl+b", "back", "Back")]
+    BINDINGS = [("ctrl+q", "quit", "Quit"), ("ctrl+b", "back", "Back"),
+                ("f2", "report_bug", "Report a Bug")]
 
     def __init__(self, project_dir, *, chat=None, planner=None, watch=False) -> None:
         super().__init__()
         self.project = Project(project_dir)
         self.sub_title = str(self.project.root)
+        self.report_draft = dict(EMPTY)           # a bug report being written; kept until it's sent
+        self._pages: list[str] = []
+        self._problems: list[str] = []
         self._chat, self._planner = chat, planner
         self.draft: Draft | None = None
         self.learn_proc: subprocess.Popen | None = None
@@ -146,6 +154,8 @@ class ReflowApp(App):
                         yield Input(placeholder="Tell the agent how to fix it", id="fix")
                         yield Button("Re-run with my fix", id="refix", variant="warning")
             with Vertical(id="chat"):
+                with Horizontal(id="bug-row"):
+                    yield Button("Report a Bug", id="bug", compact=True)
                 yield Label("Agent (Claude Code, reads only)", classes="title")
                 yield RichLog(id="chat-log", wrap=True, min_width=20)
                 yield Input(placeholder="Ask the agent, e.g. what does SDO/ADDR do?", id="chat-input")
@@ -159,6 +169,7 @@ class ReflowApp(App):
             self.query_one("#parts", Input).value = ", ".join(state.part_numbers)
 
     def show(self, stage: str) -> None:
+        self._pages.append(stage)
         self.query_one("#steps", ContentSwitcher).current = stage
         self.query_one("#back", Button).display = stage != "request"
         first = self.query_one(f"#{stage}").query("Input, Button").first()
@@ -191,6 +202,7 @@ class ReflowApp(App):
         """A problem stays in the chat (a toast alone is gone in seconds)."""
         self.notify(message, severity="error", timeout=10)
         self.say("problem", message)
+        self._problems.append(message)            # publik_report cleans it before anyone sees it
 
     def _log(self, widget_id: str, text: str, style: str = "") -> None:
         self.query_one(f"#{widget_id}", RichLog).write(Text(text, style=style))
@@ -211,6 +223,14 @@ class ReflowApp(App):
             event.input.value = ""
         elif event.input.id == "datasheet-path":
             self.on_button_pressed(Button.Pressed(self.query_one("#upload", Button)))
+
+    def _on_bug(self) -> None:
+        self.action_report_bug()
+
+    def action_report_bug(self) -> None:
+        also = publik_report.details(pages=self._pages, errors=self._problems,
+                                     size=f"{self.size.width} x {self.size.height}")
+        self.push_screen(ReportScreen(self.report_draft, also))
 
     def _on_back(self) -> None:
         self.action_back()

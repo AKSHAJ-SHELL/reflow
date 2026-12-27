@@ -128,6 +128,7 @@ The screen walks you through it, with an AI helper on the right you can ask anyt
 | `reflow rules check FILE` | Check a `rules.toml` against its parts' pins. |
 | `reflow parts update` | Download or refresh the JLCPCB parts catalog. |
 | `reflow eval` | Run the eval boards. Add `--only NAME` for one, or `--repeat N`. |
+| `reflow bug` | Report a bug in reflow. Needs no sign-in. |
 | `reflow publik plan` | Get a publik plan for AI, or switch to your own key. |
 
 `reflow check` exits `0` when clean, `1` on errors, and `2` for a tool or input problem. Add `--help` to any command for the details.
@@ -177,9 +178,10 @@ To use an API instead of Claude Code, see [SETUP.md](SETUP.md#3-a-model).
 
 ## publik
 
-reflow is listed on [publik](https://publikhq.com), and every app there opens with Sign in with publik. So every `reflow` command, including `reflow check`, first asks you to sign in with publik in your browser, once per computer. It needs the internet to start, and so does each process it starts (a design run, `reflow watch`, `reflow learn`), which signs in again from the stored key. Help text (`--help`) doesn't.
+reflow is listed on [publik](https://publikhq.com), and every app there opens with Sign in with publik. So every `reflow` command except `reflow bug`, including `reflow check`, first asks you to sign in with publik in your browser, once per computer. It needs the internet to start, and so does each process it starts (a design run, `reflow watch`, `reflow learn`), which signs in again from the stored key. Help text (`--help`) doesn't.
 
 - **Usage counting.** After sign-in, reflow tells publik it was opened (`app_opened`), then sends `active_session` every 30 minutes while it runs, with this computer's publik key. It sends no designs, files or prompts. To turn it off, set `DO_NOT_TRACK=1` or `PUBLIK_TELEMETRY=0`.
+- **Report a Bug.** There's a button at the top right of `reflow tui` (or F2) and of the learn and watch pages, and a `reflow bug` command that works without signing in. A report goes to publik only when you press send. The form shows what goes with your text: reflow's version, your system, the window size, the steps you opened, and recent error messages with paths, file names and part numbers taken out. If this computer has a publik key, that goes too, and the form says so. It never adds your board files or prompts, but a screenshot shows whatever is on it.
 - **publik API is one more way to run the AI**, next to your Claude Code login and your own API key, which work as before. To use it: `REFLOW_PROVIDER=publik` and `REFLOW_MODEL=publik-smart` (or `publik-fast`, `publik-balanced`). If publik says you have no plan or no use left, `reflow publik plan` offers Get a plan and Use my own key.
 - **`reflow/publik-app-token.txt`** is committed on purpose: it's publik's public token for reflow, which can only set up capped keys for this app.
 

@@ -1436,3 +1436,14 @@ Did: publik approved v0.1.1 (c0a5cd3) and lifted the suspension: https://publikh
 - **publik's scan still shows two flags, and publik says neither needs a fix:** the `sudo` KiCad install in `.github/workflows/ci.yml`, and `pcb-trace-linter` in `tools/tscircuit/package-lock.json`, which resolves from a git URL pinned to a commit.
 - **Future updates:** push to main, then press "Submit my latest commit for review" in publik's dashboard (up to 3 a week).
 Tests: none changed.
+
+## 2026-12-27 · agent (Claude) · Z-05: publik's bug button
+Did: at the human's request, followed publikhq.com/skills/bug-button.md. The human said yes to the plan first.
+- **TUI:** "Report a Bug" at the top right, and F2. The text stays until it's sent. The form fits 80x24.
+- **`reflow learn` and `reflow watch`:** publik's own module (`web/src/publik-report.js`, only `APP_SLUG` set) in a new thin bar above the page. It posts to `/publik-report` on the local server, which passes it on with the publik key, so the page never holds the key and the Content-Security-Policy didn't change. The route refuses other sites, any host but 127.0.0.1/localhost, and bodies over 5 MB.
+- **`reflow bug`:** the same questions in the terminal. It isn't `reflow report`, which already writes a run's report. **It is the one command that skips Sign in with publik,** as publik's guide asks (someone who can't sign in must be able to report it). It can only send a report.
+- **What goes with a report** is shown before sending. Error lines lose keys, paths, file names, part numbers, quoted text and whatever follows the first colon.
+- **Not possible:** an entry on the app's icon (a terminal app has none). Terminal screenshots aren't shrunk, only refused when too big (there's no image library in reflow).
+- **For the human:** DECISIONS L-2 says nothing leaves the user's machine in learn mode. A report the person sends is now an exception; L-2 is the human's record, so it's unchanged.
+- **Not done:** a release, and "Submit my latest commit for review". No report was sent to the real publik.
+Tests: failing tests first (`tests/test_publik_report.py`, 35). Also tried in a browser and in a rendered TUI against a local stand-in for publik.

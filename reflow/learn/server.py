@@ -70,6 +70,7 @@ from reflow.contracts import LearnRecord, SignOff, to_dict
 from reflow.contracts import FixEdit
 from reflow.learn.engine import concept_of, grade, load_run, pick
 from reflow.learn.vault import Vault, default_vault_dir
+from reflow.publik_report import add_report_route
 from reflow.signoff import remaining_warnings
 
 HOST = "127.0.0.1"
@@ -189,6 +190,8 @@ def create_app(run_dir, *, vault=None, now=None) -> FastAPI:
         response.headers["Content-Security-Policy"] = CSP
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
+
+    add_report_route(app)                     # Report a Bug (Z-05)
 
     @app.get("/api/run")
     def run_info() -> dict:

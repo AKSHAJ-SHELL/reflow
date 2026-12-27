@@ -471,6 +471,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     tui.add_argument("project_dir", metavar="PROJECT_DIR", nargs="?", default=".", help="the board's folder")
     tui.set_defaults(func=cmd_tui)
+    bug_cmd = sub.add_parser("bug", help="report a bug in reflow to the people who build it (no sign-in needed)")
+    bug_cmd.set_defaults(func=cmd_bug)
     publik_cmd = sub.add_parser("publik", help="your publik account")
     publik_sub = publik_cmd.add_subparsers(dest="publik_command", required=True)
     plan_cmd = publik_sub.add_parser("plan", help="get a publik plan for AI, or use your own key instead")
@@ -740,6 +742,11 @@ def main(
 
 
 
+def cmd_bug(args) -> int:
+    from reflow.publik_report import ask_in_terminal
+    return ask_in_terminal()
+
+
 def cmd_publik_plan(args) -> int:
     from reflow import publik
     choice, _ = publik.offer_plan(publik.TerminalUI())
@@ -752,19 +759,21 @@ def cmd_publik_plan(args) -> int:
 def run(argv=None) -> int:
     """The `reflow` command: Sign in with publik (task Z-04), then the command.
 
-    The gate runs before every command, as publik requires, and nothing skips it but
-    help text: argparse parses the command line first, and only when it prints help or a
+    The gate runs before every command, as publik requires. Only two things skip it:
+    `reflow bug`, because publik wants people who can't sign in to be able to report that
+    (it only sends a bug report; task Z-05), and help text: argparse parses the command line first, and only when it prints help or a
     usage error (so no command runs) does reflow exit without signing in. A process that
     reflow starts (the design run, `reflow watch`, `reflow learn`) signs in again from the
     key this computer already stores. PUBLIK_SELF_TEST=1 makes the gate print its
     self-test line and exit."""
     args = sys.argv[1:] if argv is None else list(argv)
     try:
-        build_parser().parse_args(args)
+        command = build_parser().parse_args(args).command
     except SystemExit as e:   # help or a usage error was printed; no command runs
         return e.code if isinstance(e.code, int) else 2
-    from reflow import publik
-    publik.ensure_signed_in()
+    if command != "bug":
+        from reflow import publik
+        publik.ensure_signed_in()
     return main(args)
 
 

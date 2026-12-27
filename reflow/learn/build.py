@@ -44,6 +44,7 @@ from pathlib import Path
 
 from reflow.cli import find_kicad_cli
 from reflow.contracts import RunResult, from_dict
+from reflow.publik_report import add_report_route
 from reflow.schematic import SchematicError, _rules_path, symbols_from_rules, write_schematic
 from reflow.learn.server import CSP, HOST, STATIC
 
@@ -100,6 +101,8 @@ def create_build_app(run_dir, *, pid=None):
         response.headers["Content-Security-Policy"] = CSP
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
+
+    add_report_route(app)                     # Report a Bug (Z-05)
 
     @app.get("/api/build")
     def status() -> dict:
