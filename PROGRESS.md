@@ -1447,3 +1447,7 @@ Did: at the human's request, followed publikhq.com/skills/bug-button.md. The hum
 - **For the human:** DECISIONS L-2 says nothing leaves the user's machine in learn mode. A report the person sends is now an exception; L-2 is the human's record, so it's unchanged.
 - **Not done:** a release, and "Submit my latest commit for review". No report was sent to the real publik.
 Tests: failing tests first (`tests/test_publik_report.py`, 35). Also tried in a browser and in a rendered TUI against a local stand-in for publik.
+
+## 2026-12-27 · agent (Claude) · Z-05: version 0.1.2 for the bug button
+Did: at the human's request, set version 0.1.2 in `pyproject.toml` and the module's `APP_VERSION`, for a GitHub release and publik's review.
+- **CI on 7b58d3e:** 5 of 6 jobs passed. macOS with Python 3.11 never started, twice: GitHub had no free Mac runner. The same suite passes with Python 3.11 on the human's Mac.
